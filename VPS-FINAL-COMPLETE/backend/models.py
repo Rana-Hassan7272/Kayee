@@ -284,6 +284,7 @@ class DashboardStats(BaseModel):
     top_products: List[Dict[str, Any]]
     recent_orders: List[Dict[str, Any]]
     sales_chart: List[Dict[str, Any]]  # For graph data
+    payment_methods: List[Dict[str, Any]] = []  # Payment method breakdown
 
 
 # ==================== BULK OPERATIONS ====================

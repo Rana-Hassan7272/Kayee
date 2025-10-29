@@ -255,3 +255,4 @@ docker-compose logs nginx
 Tout bagay pare! Swiv script `DEPLOY.sh` pou mete boutik Kayee01 ou a sou Hostinger VPS ou an.
 
 **Bon enstalasyon! 🚀**
+# Kayee01

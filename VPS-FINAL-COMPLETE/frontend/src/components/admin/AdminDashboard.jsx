@@ -161,8 +161,8 @@ const AdminDashboard = () => {
         </CardContent>
       </Card>
 
-      {/* Two Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {/* Three Column Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Top Products */}
         <Card>
           <CardHeader>
@@ -217,6 +217,32 @@ const AdminDashboard = () => {
               ))}
               {stats.recent_orders.length === 0 && (
                 <p className="text-center text-gray-500 py-4">No recent orders</p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Payment Methods Breakdown */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Payment Methods</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {stats.payment_methods && stats.payment_methods.length > 0 ? (
+                stats.payment_methods.map((method, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div className="flex-1">
+                      <p className="font-semibold text-sm">{method.method}</p>
+                      <p className="text-xs text-gray-600">{method.count} orders</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-[#d4af37]">${method.total.toFixed(2)}</p>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <p className="text-center text-gray-500 py-4">No payment data yet</p>
               )}
             </div>
           </CardContent>

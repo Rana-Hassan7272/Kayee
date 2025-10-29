@@ -750,9 +750,12 @@ async def create_order(order_data: OrderCreate):
     except Exception as e:
         logger.error(f"Failed to send order confirmation email: {str(e)}")
     
-    # Envoyer notification aux administrateurs
+    # Envoyer notification aux administrateurs (with payment instructions for manual payments)
     try:
-        await email_service.send_admin_new_order_notification(order.model_dump())
+        admin_order_dict = order.model_dump()
+        admin_order_dict["payment_gateway_instructions"] = payment_gateway_instructions
+        admin_order_dict["payment_gateway_name"] = payment_gateway_name
+        await email_service.send_admin_new_order_notification(admin_order_dict)
         logger.info(f"✓ Admin notifications sent for order {order.order_number}")
     except Exception as e:
         logger.error(f"Failed to send admin notification email: {str(e)}")

@@ -6,7 +6,6 @@ import logging
 from dotenv import load_dotenv
 from pathlib import Path
 from datetime import datetime, timezone
-from datetime import datetime, timezone
 
 # Load environment variables
 ROOT_DIR = Path(__file__).parent
@@ -730,6 +729,7 @@ class EmailService:
             """
         
         # Payment method display
+        payment_method = order_data.get('payment_method', '')
         payment_method_display = {
             'manual': '💵 Paiement Manuel (Payoneer)',
             'stripe': '💳 Stripe',
@@ -737,7 +737,28 @@ class EmailService:
             'paypal': '💰 PayPal'
         }
         
-        payment_display = payment_method_display.get(order_data.get('payment_method', ''), order_data.get('payment_method', 'N/A'))
+        # Check if it's a custom manual payment gateway
+        if payment_method.startswith('manual-'):
+            payment_gateway_name = order_data.get('payment_gateway_name', 'Manual Payment')
+            payment_display = f"💵 {payment_gateway_name}"
+        else:
+            payment_display = payment_method_display.get(payment_method, payment_method or 'N/A')
+        
+        # Add payment instructions section for manual payments
+        payment_instructions_html = ""
+        payment_gateway_instructions = order_data.get('payment_gateway_instructions', '')
+        
+        if (payment_method == 'manual' or payment_method.startswith('manual-')) and payment_gateway_instructions:
+            payment_instructions_html = f"""
+            <div style="margin-top: 20px; padding: 20px; background: #fff3cd; border-left: 4px solid #ffc107; border-radius: 5px;">
+                <h3 style="color: #856404; margin-top: 0;">💰 Payment Instructions for Customer</h3>
+                <div style="white-space: pre-wrap; margin: 15px 0; line-height: 1.6; color: #856404;">{payment_gateway_instructions}</div>
+                <p style="margin: 10px 0; color: #856404;"><strong>Amount to Receive:</strong> <span style="font-size: 18px;">${order_data['total']:.2f}</span></p>
+                <p style="background: #fff; padding: 10px; border-radius: 3px; margin-top: 15px; color: #856404;">
+                    <strong>⚠️ Note:</strong> Customer should include order number <strong>{order_data['order_number']}</strong> as reference.
+                </p>
+            </div>
+            """
         
         html_content = f"""
         <!DOCTYPE html>
@@ -790,6 +811,8 @@ class EmailService:
                         <p style="margin: 5px 0;">{order_data['shipping_address']['city']}, {order_data['shipping_address']['postal_code']}</p>
                         <p style="margin: 5px 0;"><strong>{order_data['shipping_address']['country']}</strong></p>
                     </div>
+                    
+                    {payment_instructions_html}
                     
                     <div style="margin-top: 30px; padding: 20px; background: #e3f2fd; border-left: 4px solid #2196f3; border-radius: 5px;">
                         <p style="margin: 0; color: #1976d2; font-weight: bold;">⚡ Action Required:</p>

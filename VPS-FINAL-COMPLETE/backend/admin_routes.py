@@ -111,6 +111,36 @@ async def get_dashboard_stats():
             "sales": day_sales
         })
     
+    # Payment method breakdown
+    payment_methods_result = await db.orders.aggregate([
+        {"$group": {
+            "_id": "$payment_method",
+            "count": {"$sum": 1},
+            "total_amount": {"$sum": "$total"}
+        }}
+    ]).to_list(100)
+    
+    payment_methods = []
+    for pm in payment_methods_result:
+        method_name = pm["_id"] or "unknown"
+        # Clean up method names
+        if method_name.startswith("manual-"):
+            method_name = "Manual Payment"
+        elif method_name == "stripe":
+            method_name = "Stripe"
+        elif method_name == "plisio":
+            method_name = "Crypto (Plisio)"
+        elif method_name == "paypal":
+            method_name = "PayPal"
+        elif method_name == "manual":
+            method_name = "Manual Payment"
+            
+        payment_methods.append({
+            "method": method_name,
+            "count": pm["count"],
+            "total": pm["total_amount"]
+        })
+    
     return DashboardStats(
         today_sales=today_sales,
         today_orders=today_orders,
@@ -125,7 +155,8 @@ async def get_dashboard_stats():
         pending_orders=pending_orders,
         top_products=top_products,
         recent_orders=recent_orders,
-        sales_chart=sales_chart
+        sales_chart=sales_chart,
+        payment_methods=payment_methods
     )
 
 
